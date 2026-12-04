@@ -3,13 +3,16 @@ import { ServiceUnavailableError } from "../../lib/errors.js";
 import type { RecordDto } from "./service.js";
 
 export async function publishRecord(record: RecordDto): Promise<void> {
+  console.log("[publish] sending record:", JSON.stringify(record));
   try {
     const producer = await getProducer();
     await producer.send({
       topic: KAFKA_TOPIC,
       messages: [{ key: record.id, value: JSON.stringify(record) }],
     });
-  } catch {
+    console.log("[publish] record sent to Kafka");
+  } catch (err) {
+    console.error("[publish] failed to send to Kafka:", err);
     throw new ServiceUnavailableError("Не удалось подключиться к Kafka");
   }
 }

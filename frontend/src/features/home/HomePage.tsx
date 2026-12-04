@@ -68,10 +68,14 @@ export function HomePage({ username, onLogout }: HomePageProps) {
       <main style={mainStyle}>
         <div style={leftPanelStyle}>
           <div style={greetingCardStyle}>
-            <h1 style={{ margin: "0 0 16px", color: FB_BLUE, overflowWrap: "anywhere" }}>
-              {hasName ? `Добро пожаловать, ${trimmed}!` : "Добро пожаловать!"}
+            <h1 style={{ margin: "0 0 8px", color: FB_BLUE, overflowWrap: "anywhere", fontSize: 22, fontWeight: 600 }}>
+              {hasName ? `Добро пожаловать, ${trimmed}` : "Добро пожаловать!"}
             </h1>
-            <p style={{ margin: 0, color: "#65676B" }}>Вы успешно авторизовались в системе</p>
+            <p style={{ margin: 0, color: "#65676B", fontSize: 14 }}>
+              {hasName
+                ? "Отправляйте записи и следите за их появлением в канале."
+                : "Отправляйте записи и следите за их появлением в канале."}
+            </p>
           </div>
           <RecordForm />
         </div>

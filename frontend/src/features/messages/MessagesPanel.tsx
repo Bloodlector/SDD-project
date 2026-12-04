@@ -29,77 +29,131 @@ const titleStyle: CSSProperties = {
   color: FB_BLUE,
 };
 
-const badgeStyle: CSSProperties = {
-  padding: "2px 8px",
-  borderRadius: 12,
-  fontSize: 12,
-  fontWeight: 500,
-};
-
 const listStyle: CSSProperties = {
   flex: 1,
   overflow: "auto",
   padding: 8,
 };
 
-const emptyStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  height: "100%",
-  color: "#999",
-  fontSize: 14,
-};
-
 export function MessagesPanel() {
   const { messages, error, connected } = useMessagesFeed();
   const [showOnlyNew, setShowOnlyNew] = useState(true);
+  const [retryCount, setRetryCount] = useState(0);
 
   const displayedMessages = showOnlyNew ? messages.slice(-20) : messages;
+  const newCount = messages.length > 20 ? messages.length - 20 : 0;
+
+  const handleRetry = () => {
+    setRetryCount((c) => c + 1);
+  };
 
   return (
     <div style={panelStyle}>
       <div style={headerStyle}>
         <h3 style={titleStyle}>Сообщения топика</h3>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <span
-            style={{
-              ...badgeStyle,
-              background: connected ? "#e8f5e9" : "#fce4ec",
-              color: connected ? "#2e7d32" : "#c62828",
-            }}
-          >
-            {connected ? "● онлайн" : "● офлайн"}
-          </span>
-          <span
-            style={{
-              ...badgeStyle,
-              background: "#e3f2fd",
-              color: "#1565c0",
-            }}
-          >
-            {messages.length}
-          </span>
-        </div>
-      </div>
-
-      {error && (
-        <div
+        <span
           style={{
-            padding: 8,
-            background: "#fce4ec",
-            color: "#c62828",
+            padding: "2px 8px",
+            borderRadius: 12,
             fontSize: 12,
-            textAlign: "center",
+            fontWeight: 500,
+            background: connected ? "#e8f5e9" : "#fce4ec",
+            color: connected ? "#2e7d32" : "#c62828",
           }}
         >
-          {error}
+          {connected ? "● онлайн" : "● офлайн"}
+        </span>
+      </div>
+
+      {/* Status banners */}
+      {!connected && (
+        <div
+          style={{
+            padding: 12,
+            margin: 8,
+            background: "#fff8e1",
+            borderRadius: 6,
+            fontSize: 13,
+            color: "#795548",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <span>Обновление приостановлено. Показаны последние полученные сообщения</span>
+          <button
+            onClick={handleRetry}
+            key={retryCount}
+            style={{
+              padding: "6px 14px",
+              fontSize: 13,
+              color: "#795548",
+              background: "#fff",
+              border: "1px solid #795548",
+              borderRadius: 4,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Повторить
+          </button>
         </div>
       )}
 
+      {connected && error && (
+        <div
+          style={{
+            padding: 12,
+            margin: 8,
+            background: "#e8f5e9",
+            borderRadius: 6,
+            fontSize: 13,
+            color: "#2e7d32",
+          }}
+        >
+          Связь восстановлена, список обновляется
+        </div>
+      )}
+
+      {/* New messages button */}
+      {newCount > 0 && (
+        <div style={{ padding: "4px 8px", display: "flex", justifyContent: "center" }}>
+          <button
+            onClick={() => {
+              setShowOnlyNew(false);
+            }}
+            style={{
+              padding: "6px 16px",
+              fontSize: 13,
+              fontWeight: 500,
+              color: "#fff",
+              background: FB_BLUE,
+              border: "none",
+              borderRadius: 16,
+              cursor: "pointer",
+            }}
+          >
+            Новые сообщения: {newCount} ↓
+          </button>
+        </div>
+      )}
+
+      {/* Message list */}
       <div style={listStyle}>
         {displayedMessages.length === 0 ? (
-          <div style={emptyStyle}>Ожидание сообщений...</div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              height: "100%",
+              color: "#999",
+              fontSize: 14,
+            }}
+          >
+            Ожидание сообщений...
+          </div>
         ) : (
           [...displayedMessages].reverse().map((msg) => (
             <MessageCard

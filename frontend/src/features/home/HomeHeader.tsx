@@ -1,6 +1,4 @@
-import { useState } from "react";
-import type { CSSProperties } from "react";
-import { FB_BLUE, FB_TEXT } from "../../styles/palette";
+import { FB_BLUE } from "../../styles/palette";
 
 export const HEADER_HEIGHT = 56;
 
@@ -9,7 +7,7 @@ interface HomeHeaderProps {
   username: string | null;
 }
 
-const headerStyle: CSSProperties = {
+const headerStyle: React.CSSProperties = {
   position: "fixed",
   top: 0,
   left: 0,
@@ -25,25 +23,10 @@ const headerStyle: CSSProperties = {
   boxShadow: "0 1px 2px rgba(0, 0, 0, 0.1)",
 };
 
-export function HomeHeader({ username }: HomeHeaderProps) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isPressed, setIsPressed] = useState(false);
-
-  const initial = username ? username.charAt(0).toUpperCase() : null;
-  let background = "#E4E6EB";
-  if (isPressed) {
-    background = "#C9CCD1";
-  } else if (isHovered) {
-    background = "#D8DADF";
-  }
-
+export function HomeHeader({ username: _username }: HomeHeaderProps) {
   return (
     <header style={headerStyle} aria-label="Баннер">
       <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
-        <div
-          aria-hidden="true"
-          style={{ width: 36, height: 36, borderRadius: 8, background: "#E4E6EB", flexShrink: 0 }}
-        />
         <span
           style={{
             fontSize: 20,
@@ -55,7 +38,7 @@ export function HomeHeader({ username }: HomeHeaderProps) {
             whiteSpace: "nowrap",
           }}
         >
-          Название продукта
+          Записи Kafka
         </span>
       </div>
       <button
@@ -67,22 +50,15 @@ export function HomeHeader({ username }: HomeHeaderProps) {
           width: 40,
           height: 40,
           borderRadius: "50%",
-          background,
-          color: FB_TEXT,
+          background: FB_BLUE,
+          color: "#fff",
           fontWeight: 700,
           fontSize: 16,
           cursor: "pointer",
           border: "none",
         }}
-        onMouseEnter={() => { setIsHovered(true); }}
-        onMouseLeave={() => {
-          setIsHovered(false);
-          setIsPressed(false);
-        }}
-        onMouseDown={() => { setIsPressed(true); }}
-        onMouseUp={() => { setIsPressed(false); }}
       >
-        {initial ?? <span aria-hidden="true">●</span>}
+        АИ
       </button>
     </header>
   );

@@ -1,25 +1,26 @@
 import { useState } from "react";
-import { FB_TEXT } from "../../styles/palette";
+import { FB_BLUE, FB_TEXT } from "../../styles/palette";
 
 interface MenuItemProps {
   label: string;
+  active?: boolean;
 }
 
-export function MenuItem({ label }: MenuItemProps) {
+export function MenuItem({ label, active }: MenuItemProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [isPressed, setIsPressed] = useState(false);
 
-  let background = "transparent";
-  if (isPressed) {
-    background = "#E4E6EB";
+  let background: string;
+  if (active) {
+    background = "#E8F0FE";
   } else if (isHovered) {
     background = "#F2F3F5";
+  } else {
+    background = "transparent";
   }
 
   return (
     <button
       type="button"
-      title="Раздел в разработке"
       style={{
         width: "100%",
         minHeight: 40,
@@ -28,19 +29,14 @@ export function MenuItem({ label }: MenuItemProps) {
         borderRadius: 6,
         border: "none",
         background,
-        color: FB_TEXT,
+        color: active ? FB_BLUE : FB_TEXT,
         fontSize: 15,
-        fontWeight: 600,
+        fontWeight: active ? 600 : 500,
         textAlign: "left",
         cursor: "pointer",
       }}
       onMouseEnter={() => { setIsHovered(true); }}
-      onMouseLeave={() => {
-        setIsHovered(false);
-        setIsPressed(false);
-      }}
-      onMouseDown={() => { setIsPressed(true); }}
-      onMouseUp={() => { setIsPressed(false); }}
+      onMouseLeave={() => { setIsHovered(false); }}
     >
       {label}
     </button>
