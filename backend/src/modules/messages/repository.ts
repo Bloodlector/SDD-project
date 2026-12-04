@@ -27,14 +27,18 @@ export async function startMessagesConsumer(): Promise<void> {
 
   if (!consumerConnecting) {
     consumerConnecting = (async () => {
+      console.log("[consumer] starting, topic:", KAFKA_TOPIC);
       const kafka = createKafka();
       const consumer = kafka.consumer({ groupId: "sdd-messages-panel" });
       await consumer.connect();
+      console.log("[consumer] connected to Kafka");
       await consumer.subscribe({ topic: KAFKA_TOPIC, fromBeginning: true });
+      console.log("[consumer] subscribed to topic");
 
       void consumer.run({
         autoCommit: false,
         eachMessage: async ({ message }) => {
+          console.log("[consumer] received message:", message.value?.toString());
           if (!message.value) return;
           try {
             const parsed = JSON.parse(message.value.toString()) as {
@@ -49,6 +53,7 @@ export async function startMessagesConsumer(): Promise<void> {
               description: parsed.description ?? "",
               timestamp: parsed.timestamp ?? new Date().toISOString(),
             });
+            console.log("[consumer] message added, total:", messageBuffer.length);
           } catch {
             // ignore parse errors
             await Promise.resolve();
@@ -58,6 +63,7 @@ export async function startMessagesConsumer(): Promise<void> {
 
       consumerInstance = consumer;
       consumerConnecting = null;
+      console.log("[consumer] consumer started successfully");
     })();
   }
 

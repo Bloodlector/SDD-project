@@ -21,21 +21,24 @@ export function messagesRoutes(server: FastifyInstance) {
 
   // SSE endpoint for real-time updates
   server.get("/api/messages/stream", async (_request, reply) => {
+    console.log("[sse] connection");
     if (!consumerStarted) {
       consumerStarted = true;
       try {
         await startMessagesConsumer();
-      } catch {
-        // consumer start failed
+      } catch (err) {
+        console.error("[sse] consumer start failed:", err);
       }
     }
 
     const res = reply.raw;
+    reply.hijack();
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
-      Connection: "keep-alive",
+      "Connection": "keep-alive",
       "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "Cache-Control",
     });
     res.write(`data: ${JSON.stringify(getMessages())}\n\n`);
 

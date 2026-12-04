@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { CSSProperties } from "react";
+import { FB_BLUE } from "../../styles/palette";
 
 interface MessageCardProps {
   id: string;
@@ -8,6 +10,8 @@ interface MessageCardProps {
 }
 
 export function MessageCard({ id, name, description, timestamp }: MessageCardProps) {
+  const [expanded, setExpanded] = useState(false);
+
   const cardStyle: CSSProperties = {
     padding: 12,
     borderRadius: 6,
@@ -16,37 +20,79 @@ export function MessageCard({ id, name, description, timestamp }: MessageCardPro
     marginBottom: 8,
   };
 
-  const nameStyle: CSSProperties = {
-    fontWeight: 600,
-    color: "#1a1a1a",
+  const numberStyle: CSSProperties = {
+    color: "#999",
+    fontSize: 12,
     marginBottom: 4,
-    fontSize: 14,
   };
 
-  const descStyle: CSSProperties = {
-    color: "#666",
-    fontSize: 13,
-    marginBottom: 6,
+  const labelStyle: CSSProperties = {
+    color: "#65676B",
+    fontSize: 12,
+    marginBottom: 2,
+  };
+
+  const valueStyle: CSSProperties = {
+    color: "#1a1a1a",
+    fontSize: 14,
+    fontWeight: 500,
+    marginBottom: 8,
     overflowWrap: "break-word",
   };
 
-  const timeStyle: CSSProperties = {
-    color: "#999",
-    fontSize: 11,
+  const smallValueStyle: CSSProperties = {
+    color: "#1a1a1a",
+    fontSize: 13,
+    marginBottom: 8,
   };
 
-  const idStyle: CSSProperties = {
-    color: "#bbb",
-    fontSize: 10,
-    fontFamily: "monospace",
+  const descValueStyle: CSSProperties = {
+    color: "#1a1a1a",
+    fontSize: 13,
+    marginBottom: 8,
+    overflowWrap: "break-word",
+    ...(expanded
+      ? {}
+      : {
+          display: "-webkit-box",
+          WebkitLineClamp: 3,
+          overflow: "hidden",
+        }),
+  };
+
+  const showMoreStyle: CSSProperties = {
+    color: FB_BLUE,
+    fontSize: 13,
+    cursor: "pointer",
+    background: "none",
+    border: "none",
+    padding: 0,
+    textDecoration: "underline",
   };
 
   return (
     <div style={cardStyle}>
-      <div style={nameStyle}>{name}</div>
-      {description && <div style={descStyle}>{description}</div>}
-      {timestamp && <div style={timeStyle}>{new Date(timestamp).toLocaleString()}</div>}
-      <div style={idStyle}>{id}</div>
+      <div style={numberStyle}>Номер {id}</div>
+      <div style={labelStyle}>Название</div>
+      <div style={valueStyle}>{name}</div>
+      <div style={labelStyle}>Описание</div>
+      <div style={descValueStyle}>{description || "Не указано"}</div>
+      {timestamp && (
+        <>
+          <div style={labelStyle}>Дата</div>
+          <div style={smallValueStyle}>{new Date(timestamp).toLocaleString("ru-RU")}</div>
+        </>
+      )}
+      {!expanded && description && description.length > 100 && (
+        <button
+          onClick={() => {
+            setExpanded(true);
+          }}
+          style={showMoreStyle}
+        >
+          Показать полностью
+        </button>
+      )}
     </div>
   );
 }
