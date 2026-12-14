@@ -12,7 +12,11 @@ function createKafka(): Kafka {
     brokers: KAFKA_BROKERS,
     connectionTimeout: 3000,
     requestTimeout: 5000,
-    retry: { retries: 0 },
+    retry: {
+      retries: 10,
+      initialRetryTime: 1000,
+      maxRetryTime: 10000,
+    },
   });
 }
 
